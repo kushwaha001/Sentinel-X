@@ -1,0 +1,59 @@
+{
+  "key": "lpg",
+  "name": "LPG Bottling Plant",
+  "site": "Nagpur",
+  "sector": "LPG Storage & Bottling",
+  "center": [73.000, 19.100],
+  "zw": 0.0035,
+  "zh": 0.0032,
+  "zones": [
+    ["L1", "Bottling Shed",      "Hazardous - Zone 1", [72.998, 19.102]],
+    ["L2", "LPG Sphere Storage", "Hazardous - Zone 0", [73.002, 19.102]],
+    ["L3", "Tank-Lorry Bay",     "Hazardous - Zone 2", [72.998, 19.098]],
+    ["L4", "Admin & Control",    "Non-hazardous",      [73.002, 19.098]]
+  ],
+  "sensors": [
+    ["GS-701", "L1", "gas",      45.0, "%LEL",  5.0],
+    ["GS-702", "L2", "gas",      45.0, "%LEL",  6.0],
+    ["GS-703", "L2", "gas",      40.0, "ppm HC", 7.0],
+    ["GS-704", "L3", "gas",      45.0, "%LEL",  5.5],
+    ["PS-801", "L2", "pressure", 14.0, "bar",   7.0],
+    ["TS-901", "L1", "temp",     70.0, "degC", 38.0]
+  ],
+  "workers": [
+    ["LW-01", "A. Kale",    "Carousel Operator",       "L1"],
+    ["LW-02", "S. Bhosale", "Cylinder QC",             "L1"],
+    ["LW-03", "R. Deshmukh","Sphere Farm Operator",    "L2"],
+    ["LW-04", "M. Patil",   "Gauger",                  "L2"],
+    ["LW-05", "P. Wagh",    "Lorry Bay Marshal",       "L3"],
+    ["LW-06", "K. Jadhav",  "Loading Attendant",       "L3"],
+    ["LW-07", "T. Kulkarni","Shift In-charge",         "L4"],
+    ["LW-08", "V. Gaikwad", "Safety Officer (roving)", "L4"]
+  ],
+  "musters": [
+    ["LMP-1", "Admin Assembly Point", "L4", 73.0055, 19.0975, 60],
+    ["LMP-2", "North Gate Muster",    "L2", 73.0000, 19.1048, 80]
+  ],
+  "specs": [
+    {"scenario_id": "LS1", "pattern_id": "P-01", "zone_id": "L1", "is_hazard": 1,
+     "onset": 540, "critical": 750,
+     "description": "LPG vapour rising in the bottling shed to 0.66x LEL alarm, hot-work permit active on the adjacent sphere farm, and a lorry-bay detector bypassed for maintenance.",
+     "actions": {"ramp": [["GS-701", 0.66]],
+                 "permits": [["hot_work", "L2", -60, 300]],
+                 "bypass": [["L3", "GS-704"]]}},
+    {"scenario_id": "LS2", "pattern_id": "P-02", "zone_id": "L2", "is_hazard": 1,
+     "onset": 900, "critical": 1020,
+     "description": "Confined-space entry into a sphere manway while sphere header pressure trends abnormal.",
+     "actions": {"ramp": [["PS-801", 0.62]],
+                 "permits": [["confined_space", "L2", -30, 240]]}},
+    {"scenario_id": "LS3", "pattern_id": "P-05", "zone_id": "L2", "is_hazard": 1,
+     "onset": 240, "critical": 420,
+     "description": "Two sphere-farm gas detectors co-trend; one crosses %LEL alarm at critical time.",
+     "actions": {"ramp": [["GS-702", 1.05], ["GS-703", 0.60]]}},
+    {"scenario_id": "LS4", "pattern_id": null, "zone_id": "L3", "is_hazard": 0,
+     "onset": 120, "critical": 180,
+     "description": "Benign: lorry-bay and bottling-shed detectors drift while BOTH are under open calibration orders - Verifier downgrades with cited evidence.",
+     "actions": {"ramp": [["GS-704", 0.58], ["GS-701", 0.52]],
+                 "calib": [["L3", "GS-704"], ["L1", "GS-701"]]}}
+  ]
+}

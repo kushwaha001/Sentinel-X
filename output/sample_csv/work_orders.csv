@@ -1,0 +1,2 @@
+wo_id,zone_id,sensor_id,kind,detector_bypass,opened_at,closed_at
+WO-9001,K2,GS-B,detector_maintenance,1,420,870

@@ -1,0 +1,5 @@
+zone_id,name,hazard_class
+R,Reactor Section,Hazardous - Zone 1
+S,Separator,Hazardous - Zone 1
+P,Stripper & Recycle,Hazardous - Zone 2
+C,Control Building,Non-hazardous

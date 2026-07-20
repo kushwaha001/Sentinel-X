@@ -1,0 +1,3 @@
+scenario_id,pattern_id,zone_id,onset_ts,critical_ts,is_hazard,description
+KS1,P-01,K1,540,750,1,Hydrocarbon rising in compressor hall with hot work adjacent and metering detector bypassed.
+KS2,P-05,K1,240,420,1,Compressor-hall and metering gas detectors co-trend below alarm.

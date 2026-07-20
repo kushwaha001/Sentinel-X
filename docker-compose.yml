@@ -1,0 +1,15 @@
+# OPTIONAL upgrade path (section 5 of README). The starter runs on SQLite;
+# start this stack only when porting to Postgres for the scalability story.
+services:
+  db:
+    image: timescale/timescaledb-ha:pg16    # includes TimescaleDB + PostGIS + pgvector
+    environment:
+      POSTGRES_PASSWORD: sentinelx
+      POSTGRES_DB: sentinelx
+    ports: ["5432:5432"]
+    volumes: [pgdata:/home/postgres/pgdata]
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+volumes:
+  pgdata:

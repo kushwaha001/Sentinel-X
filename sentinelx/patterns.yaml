@@ -1,0 +1,76 @@
+# Sentinel-X Compound Risk Pattern Library
+# Each pattern operationalizes the Swiss Cheese Model: multiple individually
+# sub-critical conditions that, aligned in space and time, precede fatalities.
+# incident_reference names the documented incident archetype the pattern encodes.
+#
+# Condition types understood by fusion.py:
+#   sensor_trend    : a sensor of `kind` with anomaly ratio >= min_ratio (ratio = value/alarm_threshold)
+#   permit_active   : an active permit of `kind`
+#   detector_bypass : an open work order with detector_bypass=1
+#   open_work_order : any open work order (maintenance in progress)
+#   shift_changeover: changeover within +/- window_min of evaluation time
+#   second_sensor_trend : a DIFFERENT sensor of `kind` also trending (multi-point confirmation)
+# zone_scope: where the condition may occur relative to the anchor zone: same | adjacent
+
+patterns:
+  - pattern_id: P-01
+    name: Hot work near rising hydrocarbon with degraded detection
+    incident_reference: "Coke-oven gas entrapment, Visakhapatnam 2025 archetype"
+    severity_floor: CRITICAL
+    weight: 1.00
+    regulatory_query: "hot work permit distance hydrocarbon source gas testing"
+    conditions:
+      - {type: sensor_trend, kind: gas, min_ratio: 0.45, zone_scope: [same, adjacent]}
+      - {type: permit_active, kind: hot_work, zone_scope: [same, adjacent]}
+      - {type: detector_bypass, zone_scope: [same, adjacent]}
+
+  - pattern_id: P-02
+    name: Confined space entry during abnormal process condition
+    incident_reference: "Sewer/vessel entry asphyxiation archetype (DGMS circulars)"
+    severity_floor: CRITICAL
+    weight: 0.95
+    regulatory_query: "confined space entry gas testing oxygen deficiency permit"
+    conditions:
+      - {type: permit_active, kind: confined_space, zone_scope: [same]}
+      - {type: sensor_trend, kind: pressure, min_ratio: 0.40, zone_scope: [same]}
+
+  - pattern_id: P-03
+    name: Shift changeover during open maintenance on critical asset
+    incident_reference: "Handover-gap incidents; Piper Alpha handover archetype"
+    severity_floor: HIGH
+    weight: 0.80
+    regulatory_query: "shift handover communication permit to work continuity"
+    conditions:
+      - {type: open_work_order, zone_scope: [same]}
+      - {type: shift_changeover, window_min: 30, zone_scope: [same]}
+      - {type: sensor_trend, kind: temp, min_ratio: 0.40, zone_scope: [same]}
+
+  - pattern_id: P-04
+    name: Conflicting simultaneous operations (SIMOPS)
+    incident_reference: "Hot work + line-breaking co-issuance refinery fire archetype"
+    severity_floor: CRITICAL
+    weight: 0.95
+    regulatory_query: "simultaneous operations hot work line breaking permit conflict"
+    conditions:
+      - {type: permit_active, kind: hot_work, zone_scope: [same, adjacent]}
+      - {type: permit_active, kind: line_breaking, zone_scope: [same, adjacent]}
+
+  - pattern_id: P-05
+    name: Multi-point sub-threshold gas co-trend
+    incident_reference: "Slow LPG/CO accumulation archetypes; multiple detectors below alarm"
+    severity_floor: HIGH
+    weight: 0.85
+    regulatory_query: "gas detection alarm levels flammable atmosphere monitoring"
+    conditions:
+      - {type: sensor_trend, kind: gas, min_ratio: 0.50, zone_scope: [same]}
+      - {type: second_sensor_trend, kind: gas, min_ratio: 0.45, zone_scope: [same, adjacent]}
+
+scoring:
+  # CRS = min(1, base_ratio * weight * (1 + confluence_bonus * (n_met - 1)) + changeover_bonus)
+  confluence_bonus: 0.35     # each ADDITIONAL aligned condition multiplies risk - the core claim
+  changeover_bonus: 0.05     # temporal proximity to handover adds residual risk
+  alert_threshold: 0.55      # CRS above this emits an alert
+  critical_threshold: 0.80
+  cooldown_min: 45           # dedupe window per (pattern, zone)
+
+severity_order: [ADVISORY, HIGH, CRITICAL]

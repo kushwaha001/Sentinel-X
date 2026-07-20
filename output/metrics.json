@@ -1,0 +1,97 @@
+{
+  "per_scenario": [
+    {
+      "scenario": "S3",
+      "pattern": "P-05",
+      "zone": "Z2",
+      "description": "Two gas detectors around gas holder co-trend; one finally crosses alarm at critical time.",
+      "fusion": {
+        "detected": true,
+        "first_alert_ts": 1753022500,
+        "lead_time_min": 45.0
+      },
+      "baseline": {
+        "detected": true,
+        "first_alert_ts": 1753024600,
+        "lead_time_min": 10.0
+      }
+    },
+    {
+      "scenario": "S1",
+      "pattern": "P-01",
+      "zone": "Z1",
+      "description": "Visakhapatnam replay: CO ramp in coke oven battery to 0.65x alarm, hot-work permit in adjacent gas-line zone, detector loop bypassed for maintenance.",
+      "fusion": {
+        "detected": true,
+        "first_alert_ts": 1753042000,
+        "lead_time_min": 80.0
+      },
+      "baseline": {
+        "detected": false,
+        "lead_time_min": null
+      }
+    },
+    {
+      "scenario": "S5",
+      "pattern": "P-03",
+      "zone": "Z3",
+      "description": "Blast furnace temp trending during open maintenance order across shift changeover.",
+      "fusion": {
+        "detected": true,
+        "first_alert_ts": 1753050400,
+        "lead_time_min": 45.0
+      },
+      "baseline": {
+        "detected": false,
+        "lead_time_min": null
+      }
+    },
+    {
+      "scenario": "S2",
+      "pattern": "P-02",
+      "zone": "Z5",
+      "description": "Confined-space entry in tank farm while header pressure trends abnormal.",
+      "fusion": {
+        "detected": true,
+        "first_alert_ts": 1753058800,
+        "lead_time_min": 70.0
+      },
+      "baseline": {
+        "detected": false,
+        "lead_time_min": null
+      }
+    },
+    {
+      "scenario": "S4",
+      "pattern": "P-04",
+      "zone": "Z6",
+      "description": "SIMOPS conflict: hot work and line-breaking permits co-issued around utilities/flare.",
+      "fusion": {
+        "detected": true,
+        "first_alert_ts": 1753069300,
+        "lead_time_min": 75.0
+      },
+      "baseline": {
+        "detected": false,
+        "lead_time_min": null
+      }
+    }
+  ],
+  "summary": {
+    "fusion": {
+      "scenarios": 5,
+      "detected": 5,
+      "missed": 0,
+      "FNR_pct": 0.0,
+      "median_lead_time_min": 70.0
+    },
+    "baseline": {
+      "scenarios": 5,
+      "detected": 1,
+      "missed": 4,
+      "FNR_pct": 80.0,
+      "median_lead_time_min": 10.0
+    },
+    "verifier_downgrades": 2
+  }
+}

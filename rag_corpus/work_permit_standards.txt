@@ -1,0 +1,35 @@
+[OISD-STD-105 | clause 6.2.1 | hot work permit distance hydrocarbon source gas testing flammable]
+Hot work in hazardous areas requires a valid permit and must not proceed within the prescribed separation distance of any hydrocarbon source or opening. Gas testing of the work area is mandatory before issue and at defined intervals during the job; work must stop immediately if flammable readings appear or nearby process conditions change.
+
+[OISD-STD-105 | clause 6.3 | permit validity renewal shift handover continuity]
+A work permit is valid only for the shift and conditions under which it was issued. At shift changeover the permit must be formally revalidated by the incoming shift-in-charge after re-verifying site conditions; continuing work on a stale permit across a handover is a violation.
+
+[OISD-STD-105 | clause 7.1 | simultaneous operations conflicting permits hot work line breaking]
+Before issuing a permit the issuer must review all other active permits in the affected and adjacent areas. Mutually hazardous jobs, such as hot work concurrent with line breaking or hydrocarbon draining in the same or adjoining area, must not be authorized simultaneously.
+
+[OISD-STD-105 | clause 8.4 | isolation bypass detection instrumentation defeat safeguards]
+Any bypass or defeat of a safety-critical detection or protection system requires documented authorization, compensating measures, and time-bound restoration. Work permits issued in areas where detectors are bypassed must record the degraded protection and the mitigations applied.
+
+[OISD-STD-116 | clause 5.2 | fire protection layout separation distances storage]
+Fire protection facilities and inter-unit separation distances must be maintained per the approved plant layout. Any activity that temporarily reduces effective separation, such as scaffolding, hot work enclosures, or temporary storage near hydrocarbon units, requires a documented risk assessment.
+
+[Factories Act 1948 | clause Sec 36 | confined space entry gas testing oxygen deficiency permit]
+No worker may enter a confined space such as a tank, vessel, pit or flue in which dangerous fumes or oxygen deficiency are liable to be present until it has been tested and certified safe, ventilation is ensured, and a trained supervisor with rescue arrangements is in place. Entry must be authorized in writing.
+
+[Factories Act 1948 | clause Sec 38 | fire precautions escape routes emergency]
+Every factory must provide and maintain means of escape and firefighting arrangements, keep escape routes free of obstruction, and ensure workers are familiar with evacuation procedures through periodic drills.
+
+[Factories Act 1948 | clause Sec 41B | hazardous process disclosure emergency plan siting]
+Occupiers of factories running hazardous processes must maintain and disclose an on-site emergency plan, health and safety policy, and accurate information on hazards to workers and the local authority, and must update these when processes or conditions change.
+
+[DGMS Circular | clause Tech 03 of 2019 | gas monitoring continuous environmental telemetry alarm]
+Continuous environmental monitoring with telemetry to a manned surface station is required for gassy workings; alarms must be acted upon within defined response times, and records of gas readings and actions taken must be preserved for inspection.
+
+[DGMS Circular | clause Legis 05 | shift handover communication record incidents abnormalities]
+Outgoing supervisors must record and personally communicate abnormalities, ongoing jobs and disabled safeguards to the incoming shift; reliance on verbal-only handover for safety-critical states is prohibited.
+
+[OSH Code 2020 | clause Sec 6 | duties employer safe workplace risk assessment]
+The employer bears the duty to provide a workplace free from hazards likely to cause injury, to conduct risk assessments for hazardous operations, and to ensure that protective systems remain functional whenever work is in progress.
+
+[OISD-GDN-206 | clause 4.5 | emergency response evacuation muster gas release]
+On confirmed gas release or fire, personnel in affected and downwind areas must be alerted immediately and moved to designated muster points; incident command must account for headcount, isolate energy sources, and preserve evidence for investigation.

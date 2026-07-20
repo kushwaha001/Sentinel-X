@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+output/*.db
+output/*.metrics.json
+output/tunnel.log
+output/upload_csv/
+output/skab_csv/
+cloudflared.exe
+*.stackdump
+*.bak

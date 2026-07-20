@@ -1,0 +1,5 @@
+sensor_id,zone_id,kind,alarm_threshold,unit
+GS-A,K1,gas,50.0,ppm HC
+TS-A,K1,temp,95.0,degC
+GS-B,K2,gas,45.0,%LEL
+PS-A,K2,pressure,12.0,bar

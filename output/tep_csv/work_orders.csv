@@ -1,0 +1,2 @@
+wo_id,zone_id,sensor_id,kind,detector_bypass,opened_at,closed_at
+WO-TEP1,P,TEP-G23,detector_maintenance,1,420,870

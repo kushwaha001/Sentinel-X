@@ -1,0 +1,9 @@
+sensor_id,zone_id,kind,alarm_threshold,unit
+TEP-G1,R,gas,50.0,ppm A-feed
+TEP-P7,R,pressure,2900.0,kPa
+TEP-T9,R,temp,150.0,degC
+TEP-F6,R,flow,500.0,kscmh
+TEP-P13,S,pressure,3100.0,kPa
+TEP-T11,S,temp,110.0,degC
+TEP-T18,P,temp,95.0,degC
+TEP-G23,P,gas,45.0,% conc

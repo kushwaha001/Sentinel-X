@@ -1,0 +1,9 @@
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+shapely>=2.0
+PyYAML>=6.0
+fastapi>=0.110
+uvicorn[standard]>=0.29
+# optional LLM narration:
+# anthropic>=0.40
