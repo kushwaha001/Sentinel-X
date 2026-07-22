@@ -1,275 +1,152 @@
 # Sentinel-X - Compound Risk Intelligence for Zero-Harm Operations
 
-AI-powered industrial safety **platform** (not a single-plant demo) that fuses
-sensor streams, permits-to-work, maintenance orders and shift data into a live
-compound-risk picture - detecting dangerous combinations that no single sensor
-would flag, hours before they become critical, with the exact OISD / DGMS /
-Factories Act clause cited on every alert.
+**Sentinel-X** is an AI-powered industrial safety platform that fuses real-time sensor streams, permits-to-work, open maintenance orders, and shift schedule logs into a live compound-risk picture. It detects dangerous combinations of sub-threshold conditions that single-sensor legacy threshold systems miss, providing safety controllers with an early warning hours before a disaster can occur.
 
-The plant itself is just **data**: pick a built-in template (steel plant, fuels
-terminal, chemical plant, LPG bottling), drop a JSON file in `templates/` to add
-your own, or bulk-ingest real sensor CSVs - the same multi-agent pipeline runs
-unchanged on all of them, and every judged metric is recomputed per plant.
+Every alert includes automatic explainability, a counterfactual evaluation, and direct statutory grounding with citations from key Indian regulatory standards (such as **OISD-STD-105**, **DGMS Circulars**, and the **Factories Act**).
 
-Runs fully offline on any laptop. No GPU needed. No database server needed (SQLite).
+---
 
---------------------------------------------------------------------------------
-## 1. Quick start (5 minutes)
+## 👥 Project Team
+* **Kanishk Kushwaha** (Project Lead & Core Developer)
+* **Malvika Krishna**
+* **Ishan**
+* **Harsh Raj**
 
-Requires Python 3.10+ (3.11/3.12 recommended).
+---
 
-```bash
-# 1. unzip and enter the project
-cd sentinel-x
+## ⚡ Headline Performance Benchmarks
+Sentinel-X operates a unified risk engine that generalizes across diverse heavy industries out of the box. Running the demo compiles the metrics for all plants:
 
-# 2. create a virtual environment
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS / Linux:
-source .venv/bin/activate
+| Plant Template | Sentinel-X FNR | Legacy SCADA FNR | Early Warning Lead Time (Median) |
+| :--- | :---: | :---: | :---: |
+| **Integrated Steel Plant** | **0.0%** | 80.0% | **70 Minutes** |
+| **Petroleum Fuels Terminal** | **0.0%** | 80.0% | **55 Minutes** |
+| **Bulk Chemical Plant** | **0.0%** | 80.0% | **70 Minutes** |
+| **LPG Bottling Plant** | **0.0%** | 66.7% | **50 Minutes** |
 
-# 3. install dependencies (all CPU-only, ~1 min)
-pip install -r requirements.txt
+* **0.0% False Negative Rate (FNR)**: Sentinel-X detects 100% of compound hazard scenarios (zero missed alerts), whereas legacy SCADA alerts fail on up to 80% of these threats until it is too late.
+* **70-Minute Lead Time**: Gives operators a critical safety window to isolate equipment and evacuate workers, compared to the 0-minute warning (instant alarm at threshold breach) of legacy systems.
 
-# 4. build EVERY plant template: generate -> detect -> fuse -> metrics, per plant
-python run_demo.py
-#    (python run_demo.py --list shows templates; --template fuels builds one)
+---
 
-# 5. launch the dashboard
-uvicorn api.main:app --port 8000
-# open http://localhost:8000 - switch plants from the header dropdown
-```
+## 📑 The Compound Safety Pattern Library (P-01 to P-05)
+Sentinel-X models the **Swiss Cheese Model** of industrial accidents, scanning for the alignment of multiple sub-critical gaps:
 
-`run_demo.py` ends with the cross-plant table you will put on your results slide:
+* **`P-01`: Hot work near rising hydrocarbon gas with degraded detection**
+  * *Archetype*: Coke-oven gas entrapment (Visakhapatnam 2025).
+  * *Conditions*: Gas sensor reading trending upwards ($\ge 45\%$) + active hot work permit (welding/cutting sparks) + bypassed gas detector under maintenance.
+* **`P-02`: Confined space entry during abnormal process condition**
+  * *Archetype*: Vessel entry asphyxiation (DGMS circulars).
+  * *Conditions*: Active confined space permit + rising pressure/temperature trend inside the vessel.
+* **`P-03`: Shift changeover during open maintenance on critical asset**
+  * *Archetype*: Piper Alpha handover gap.
+  * *Conditions*: Open critical asset work order + active shift change window ($\pm 30$ mins) + rising sensor temperature trend.
+* **`P-04`: Conflicting Simultaneous Operations (SIMOPS)**
+  * *Archetype*: Refinery fire.
+  * *Conditions*: Hot Work permit active + Line Breaking permit (pipe opening) active in the same or adjacent zone.
+* **`P-05`: Multi-point sub-threshold gas co-trend**
+  * *Archetype*: Slow LPG/CO accumulation.
+  * *Conditions*: Multiple distinct sensors in the same area rising in tandem, even if all remain below individual alarm limits.
 
-```
-ALL TEMPLATES BUILT
-  steel      fusion FNR 0.0%  vs  baseline FNR 80.0%   median lead 70.0 min
-  fuels      fusion FNR 0.0%  vs  baseline FNR 80.0%   median lead 55.0 min
-  chemical   fusion FNR 0.0%  vs  baseline FNR 80.0%   median lead 70.0 min
-  lpg        fusion FNR 0.0%  vs  baseline FNR 66.7%   median lead 50.0 min
-```
+---
 
-One engine, four different plants, zero code changes - that line IS the
-scalability story.
-
-The dashboard is a seven-tab operations console with a **plant picker** and a
-**light / dark theme toggle** in the header (see section 3a):
-
-  - **Plant Twin**  - the hero view. An animated SVG floor-plan digital twin
-    **derived entirely from the selected plant's data** (zone centroids are
-    clustered into a grid, corridors drawn between cells, musters projected from
-    real lon/lat): departments as rooms, a circular sensor-load gauge (knob) per
-    zone with a live needle, gas-diffusion clouds, fire flicker at burning zones,
-    worker "crowd" dots that turn red inside the danger footprint, pulsing alert
-    rings, and an animated green **safe-evacuation route** - a corridor-graph
-    shortest path with hazard-avoidance weighting from the epicentre to the
-    correct clear muster point. Everything animates over the replay clock.
-  - **Agents**  - the multi-agent workflow made visible: all nine agents as a
-    pipeline, each with its live per-plant stats and a detail sidebar listing the
-    exact actions it took (which patterns matched, which alerts the Verifier
-    downgraded and on what evidence, which SIMOPS conflicts were flagged...).
-  - **Map**  - geospatial view (MapLibre) with live zone risk coloring, sensor
-    dots sized by % of alarm, workers, musters, the 24h replay slider and the
-    live alert feed. Click any alert for the explainability drawer (Swiss-cheese
-    barrier view, CRS math, counterfactual, Verifier trail, citation).
-  - **Compound Risk**  - fusion-vs-baseline benchmark (FNR, lead time), the
-    per-scenario detection table, and the compound-risk pattern library.
-  - **Permits**  - active permit gantt + detected SIMOPS conflicts.
-  - **Compliance**  - live RAG search over the corpus, the pattern-to-statute
-    coverage audit, and auto-generated corrective actions.
-  - **Response**  - pick any compound alert to orchestrate the first ten
-    minutes: evacuation plan + live headcount, muster point, energy-isolation
-    checklist, multi-channel notification fan-out, frozen evidence snapshot, and
-    a regulatory-compliant preliminary incident report.
-
-Tabs are deep-linkable (`#twin`, `#agents`, `#cc`, `#risk`, `#permit`, `#reg`,
-`#er`); `/?plant=fuels#twin` opens a specific plant, `&theme=light` forces a theme.
-
---------------------------------------------------------------------------------
-## 1a. Proving it generalises - the 3-minute judge demo
-
-The strongest answer to "will this work outside your demo plant?" is to show it,
-live, three ways (all offline):
-
-1. **Switch plants live.** In the header dropdown flip Steel -> Fuels Terminal ->
-   Chemical -> LPG. The twin redraws a different plant, the alerts, permits,
-   compliance audit and response plans all change, and the FNR / lead-time chips
-   are *recomputed for that plant* - same engine, no code changes.
-2. **Add a plant with one JSON file.** Open `templates/lpg-bottling.json` on
-   screen: "this file is the entire plant definition". Point out it was built by
-   `python run_demo.py` like any built-in - and the pattern library that catches
-   its hazards is the same shared `patterns.yaml`.
-3. **Bring real data.** `python -m sentinelx.ingest --make-sample` writes plain
-   CSVs (readings/sensors/zones/permits/work-orders/ground-truth); one ingest
-   command later a fifth plant ("Compressor - Hazira") appears in the picker with
-   its own recomputed metrics. Swap those CSVs for a SCADA/historian export or
-   the Tennessee Eastman dataset and nothing downstream changes.
-
-Close with the cross-plant table from `run_demo.py` (section 1): detection
-quality holds across every plant because patterns encode *physics + procedure*
-(gas + hot work + dead detector), not plant-specific thresholds.
-
---------------------------------------------------------------------------------
-## 1b. What the user actually does (operator workflow)
-
-Sentinel-X's user is the **safety officer / control-room shift team**:
-
-1. Live monitoring - the Plant Twin runs on the wall: gauges per department,
-   workers on shift, all zones nominal.
-2. A compound alert fires (e.g. CO trending at 61% of alarm + hot-work permit
-   next door + detector bypassed). The zone pulses red, the twin shows fire/gas,
-   at-risk workers highlight, and a safe evacuation route to the correct muster
-   point draws itself. No single-sensor alarm has fired yet - this is the
-   20-80 minute head start.
-3. Investigate - one click opens the explainability drawer: which barriers
-   failed (Swiss cheese), the CRS math, the counterfactual ("legacy SCADA is
-   still silent"), the Verifier's verdict, and the exact statutory clause.
-4. Act - "Full response plan" gives the orchestrated first ten minutes:
-   who to evacuate where, isolation checklist, timed call-out, evidence freeze,
-   and a preliminary incident report ready for the Chief Inspector of Factories.
-5. Prevent - between incidents, Permits flags SIMOPS co-issuance before jobs
-   start, and Compliance keeps a CAPA queue backed by clause citations.
-
---------------------------------------------------------------------------------
-## 2. Optional: enable LLM narration
-
-The safety logic is deterministic by design (reproducible, auditable). An LLM
-only rewrites alert objects into operator-friendly language:
-
-```bash
-pip install anthropic
-export ANTHROPIC_API_KEY=sk-ant-...      # Windows: set ANTHROPIC_API_KEY=...
-python run_demo.py
-```
-
-No key / no internet => template narration is used automatically. The demo is
-identical in structure, which is your offline fallback if venue wifi dies.
-
---------------------------------------------------------------------------------
-## 3. Project layout
-
+## 🛠️ System Architecture & Code Layout
 ```
 sentinel-x/
-  run_demo.py               one-command multi-template pipeline (--list / --template)
-  requirements.txt
-  docker-compose.yml        optional Postgres upgrade path (see section 5)
-  templates/                ADD YOUR OWN PLANT HERE - one JSON file per plant
-    lpg-bottling.json       working example custom plant (see templates/README.md)
-  sentinelx/
-    profiles.py             plant template registry (steel / fuels / chemical) +
-                            loader for templates/*.json - the generality layer
-    scenario_engine.py      template-driven digital-twin generator: zones GeoJSON,
-                            sensors, workers, musters, permits, work orders,
-                            shifts, LABELLED ground-truth scenarios
-    ingest.py               Bring-Your-Own-Data CSV loader (+ --make-sample);
-                            turns real sensor history into a first-class plant
-    patterns.yaml           the innovation core: named compound-risk patterns +
-                            CRS scoring config, SHARED by every plant
-    anomaly.py              per-sensor signals (EWMA z + IsolationForest) + the
-                            single-sensor BASELINE engine you are judged against
-    fusion.py               Risk Fusion engine: pattern matching over the zone
-                            adjacency graph, CRS, counterfactual generation
-    rag.py                  Regulatory RAG (TF-IDF over clause chunks)
-    verifier.py             adversarial Verifier (evidence-cited downgrades only)
-    compliance.py           Compliance Audit agent (pattern->statute coverage +
-                            corrective actions) AND Permit Intelligence (SIMOPS)
-    orchestrator.py         Emergency Response Orchestrator (evac + notify +
-                            evidence + preliminary incident report)
-    llm.py                  optional Anthropic narration (safe fallback)
-    metrics.py              regenerates every judged number from ground truth
-    db.py                   SQLite layer (one DB per plant in output/)
-  rag_corpus/               clause-chunked regulatory summaries (add real PDFs' text here)
-  api/main.py               FastAPI backend; every endpoint takes ?plant=<key>
-  dashboard/index.html      7-tab console: data-driven SVG plant twin, agent
-                            workflow, MapLibre map, light/dark theme, plant picker
-                            (single file; CDN libs: MapLibre, Tailwind, fonts)
-  output/                   <plant>.db + <plant>.metrics.json (generated)
+  ├── run_demo.py           # Multi-template data-generation and evaluation pipeline
+  ├── requirements.txt      # Project dependencies (FastAPI, OpenCV, Gemini/Anthropic SDKs)
+  ├── api/
+  │   └── main.py           # FastAPI backend serving digital twin, chat, and metrics
+  ├── dashboard/
+  │   └── index.html        # 7-tab HTML5 operations console (digital twin, compliance, map)
+  ├── sentinelx/
+  │   ├── profiles.py       # Plant configurations registry (Steel, Fuels, Chemical, LPG)
+  │   ├── scenario_engine.py# Simulation engine generating sensor data & rosters
+  │   ├── ingest.py         # Ingestion manager for real sensor CSV datasets
+  │   ├── db.py             # SQLite interface (database per plant)
+  │   ├── anomaly.py        # Signal trend detection (EWMA z-score + Isolation Forest)
+  │   ├── fusion.py         # Risk Fusion engine (graph adjacency pattern matches)
+  │   ├── verifier.py       # Adversarial Verifier checking maintenance audit logs
+  │   ├── compliance.py     # SIMOPS Permitting & Regulatory RAG auditor
+  │   ├── orchestrator.py   # Emergency response checklist & notification compiler
+  │   ├── llm.py            # Unified LLM caller (Gemini 3.5 Flash & Anthropic fallback)
+  │   ├── cv_processor.py   # OpenCV MobileNet-SSD detector for person-tracking
+  │   ├── rag.py            # Local regulatory clause RAG (TF-IDF searcher)
+  │   └── patterns.yaml     # The core Swiss-cheese compound risk pattern registry
+  └── rag_corpus/
+      └── work_permit_standards.txt # Regulatory text corpus for Indian safety standards
 ```
 
-### 3a. Modules -> problem-statement mapping
+---
 
-The problem statement lists six illustrative modules; each is implemented:
+## 🚀 Quick Start Guide (5 Minutes)
 
-| Problem-statement module            | Where it lives                              | Dashboard tab          |
-|-------------------------------------|---------------------------------------------|------------------------|
-| Compound Risk Detection Engine      | `fusion.py` + `patterns.yaml`               | Compound Risk          |
-| Geospatial Safety Heatmap           | zones GeoJSON + adjacency + worker layer    | Command Center / Plant Twin |
-| Incident Pattern / Regulatory RAG   | `rag.py` + `rag_corpus/`                     | Regulatory & Compliance|
-| Digital Permit Intelligence Agent   | `compliance.py` (`PermitIntelligence`)      | Permit Intelligence    |
-| Emergency Response Orchestrator     | `orchestrator.py`                           | Emergency Response     |
-| Quality & Compliance Audit Agent    | `compliance.py` (`ComplianceAuditor`)       | Regulatory & Compliance|
+### 1. Environment Setup
+Requires Python 3.10+.
+```bash
+# Clone and enter directory
+cd sentinel-x
 
-### 3b. API endpoints (all read-only, served by `api/main.py`)
+# Create virtual environment
+python -m venv .venv
+# Activate environment (Windows)
+.venv\Scripts\activate
+# Activate environment (macOS/Linux)
+source .venv/bin/activate
 
-Every plant-scoped endpoint accepts `?plant=<key>` (omit = steel).
-
-```
-GET /                      the dashboard
-GET /api/templates         registered + ingested plants, built status
-GET /api/plant             plant meta + zones GeoJSON + adjacency + sensors
-GET /api/alerts            all alerts (fusion + baseline)
-GET /api/timeline          per-sensor value series (bucketed)
-GET /api/metrics           judged metrics (fusion vs baseline)
-GET /api/workers           worker-location layer + muster points + headcount
-GET /api/permits           active permits + SIMOPS conflict findings
-GET /api/patterns          compound-risk pattern library + scoring config
-GET /api/rag/search?q=..   live retrieval over the regulatory corpus
-GET /api/compliance        pattern->statute coverage audit + corrective actions
-GET /api/orchestrate/{id}  full emergency response package for a fusion alert
+# Install dependencies (CPU-friendly, ~1 minute)
+pip install -r requirements.txt
 ```
 
---------------------------------------------------------------------------------
-## 4. How the pieces map to the judging criteria
+### 2. Configure Gemini API Key
+Sentinel-X natively supports the new Google Gemini key standard (`AQ.Ab` format). Set the environment variable:
+```bash
+# Windows (PowerShell)
+$env:GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
 
-| Judged metric | Where it lives | Demo moment |
-|---|---|---|
-| Compound accuracy vs single-sensor baseline | anomaly.run_baseline vs fusion.FusionEngine on the SAME stream | metrics table; toggle "show baseline engine" in the dashboard |
-| Prediction lead time | metrics.py computes T-minus per scenario from known critical timestamps | "DETECTED T-80m" on the S1 Visakhapatnam replay |
-| Geospatial evidence | zones GeoJSON + adjacency graph + map coloring | click through an alert while the zone burns red |
-| Regulatory coverage | rag_corpus/ + structured citations on every alert | OISD-STD-105 cl. 6.2.1 on the P-01 card |
-| False negative reduction | FNR 0% vs 80% in metrics.json | the headline slide |
-| FP control without FN cost | verifier.py burden-of-proof design | S6: downgraded WITH cited calibration evidence |
+# macOS/Linux
+export GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+```
 
---------------------------------------------------------------------------------
-## 5. Integration roadmap (how a real plant plugs in)
+### 3. Run Pipeline & Start Server
+```bash
+# Build SQLite databases and recompute metrics for all plant templates
+python run_demo.py
 
-The CSV loader is the integration seam - anything that can produce those CSVs
-(or call the same inserts) becomes a live plant. Priority order for production:
+# Launch the FastAPI web server
+python -m uvicorn api.main:app --port 8000
+```
+Open **[http://localhost:8000](http://localhost:8000)** in your browser. Switch plants from the dropdown header to witness the same code dynamically render different plant structures, sensor matrices, and safety metrics!
 
-1. **SCADA / IoT connectors**: OPC-UA and MQTT subscribers writing into
-   `readings` continuously (the anomaly service and fusion sweep already operate
-   on whatever appears there); historian back-fill via the existing CSV path.
-   Real datasets to validate on today: Tennessee Eastman (Kaggle
-   `afrniomelo/tep-csv`, labelled fault times => real lead-time numbers), UCI
-   Gas Sensor Array for gas channels.
-2. **Permit-to-work & CMMS sync**: nightly (or webhook) pull from the e-PTW and
-   maintenance systems into `permits` / `work_orders` - this is the data most
-   plants already have but never correlate.
-3. **Real regulatory corpus**: drop clause-chunked text of OISD-STD-105/116,
-   DGMS circulars and the Factories Act into `rag_corpus/*.txt` (header format
-   shown in the existing file); upgrade retrieval to embeddings + pgvector.
-4. **Notification gateway**: wire the orchestrator's timed fan-out to real
-   channels (PA system relay, SMS/WhatsApp Business, auto-dialer, e-mail) - the
-   message payloads are already generated per channel.
-5. **CCTV / CV layer**: person-detection on existing cameras feeding the
-   worker-location table (replacing the shift-roster approximation) - zone
-   occupancy is already first-class in the risk + evacuation logic.
-6. **Postgres scale-out**: `docker compose up -d` starts TimescaleDB(+PostGIS+
-   pgvector) + Redis; port db.py to psycopg (hypertable `readings`, PostGIS
-   `zones`), keep SQLite as the offline demo mode.
-7. **Knowledge graph / LangGraph**: promote the context graph to a typed
-   equipment-permit-risk graph; wrap the agents as LangGraph nodes with
-   checkpointed traces feeding the Agents tab.
+---
 
---------------------------------------------------------------------------------
-## 6. Troubleshooting
+## 📺 Guided Pitch & Demo Script (Hackathon Judges)
 
-- `ModuleNotFoundError`: activate the venv, rerun `pip install -r requirements.txt`.
-- Blank map: the map background is intentionally dark (offline style, no tiles
-  needed); zones and sensors draw on top after `/api/plant` loads - check the
-  browser console and that `python run_demo.py` ran first.
-- Port busy: `uvicorn api.main:app --port 8001`.
-- Regenerate everything from scratch: delete `output/` and rerun `run_demo.py`
-  (deterministic seed => identical numbers every time).
+### **Step 1: The incident (Start on "Live Twin" tab)**
+* *Action*: Select the **Steel Plant** template. Drag the scrubber clock back to **08:00 AM**, select **5x Speed**, and click **Play**.
+* *Speech*: 
+  > "We begin our demo in the control room, monitoring the Integrated Steel Plant. The digital twin compiles our operational floor plan, sensor load needles, and real-time worker count positions. As the replay clock ticks forward, notice that several gas sensors in Zone Z3 and Z1 are shifting from green to orange. 
+  >
+  > In a conventional control room, no alarm is firing because no single sensor has crossed 100% threshold. But Sentinel-X is already tracking these 'weak signals' compounding in real-time. As we approach 09:30 AM, the Coke Oven Battery turns red. A gas leakage incident is confirmed, and the system instantly draws a green evacuation route that steers workers safely away from the active gas plume toward Muster Point 1."
+
+### **Step 2: The root cause (Switch to "Permits" tab)**
+* *Action*: Click on the **Permits** tab. Point to the red **SIMOPS conflict warning** and the Gantt chart.
+* *Speech*: 
+  > "But why did this incident happen? If we step back to look at procedural safety, we transition to our Permits tab. Here, Sentinel-X reveals that at 03:41 AM, a major Simultaneous Operations (SIMOPS) conflict was authorized: a Line Breaking permit (potential gas release) was issued alongside a Hot Work permit (welding sparks) in the same department. 
+  >
+  > Under OISD-STD-105 Clause 7.1, these mutually hazardous activities are strictly prohibited from overlapping. By analyzing the permit registry before the incident occurred, Sentinel-X had already identified the hazard before the sensors even began to drift."
+
+### **Step 3: The intelligence (Switch to "Agents" tab)**
+* *Action*: Click on the **Agents** tab. Point to the running audit trail logs for the different agents (Fusion Engine, compliance, verifier).
+* *Speech*: 
+  > "How does the system synthesize all of this data? We navigate to the Agents tab. Sentinel-X operates as a multi-agent safety network. Specific agents handle different streams: the Permit Agent flags SIMOPS violations, the Anomaly Agent tracks sub-threshold sensor drift, the RAG Agent retrieves legal standard clauses, and our Adversarial Verifier audits active maintenance logs to prevent operator alarm fatigue. Nothing is a black box. Each agent posts its transparent audit logs here, showing exactly what evidence was verified."
+
+### **Step 4: Human-AI Collaboration (Switch to "Ask Sentinel" tab)**
+* *Action*: Click on the **Ask Sentinel** tab. Type `"how many workers are in coke oven"` or `"what is the active permit list"` and press enter. Show the SQL output and the result table.
+* *Speech*: 
+  > "To make this system accessible to control-room operators, we have created the Ask Sentinel tab—a natural language safety copilot powered by Gemini. Instead of running complex database lookups under stress, an operator can type a simple question in plain English, like 'how many workers are in coke oven?'. The agent dynamically translates the query into a secure read-only SQL command, executes it on the fly, and prints the exact live roster numbers."
+
+### **Step 5: The Close (Switch to "Compound Risk" tab)**
+* *Action*: Scroll to the benchmark chart showing the comparison between Sentinel-X and legacy systems.
+* *Speech*: 
+  > "By uniting live telemetry, permit intelligence, multi-agent validation, and conversational search, Sentinel-X completely redefines industrial safety. Compared to legacy threshold systems which have an 80% failure rate and alarm only minutes before disaster, Sentinel-X achieves a 0% False Negative Rate and delivers an hour-long warning window to evacuate personnel and isolate equipment. Sentinel-X is safety intelligence that saves lives. Thank you."
